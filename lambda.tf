@@ -1,0 +1,51 @@
+# Toggl Lambda Function
+# NOTE: Please make sure that you've finished run `npm run build`
+data "archive_file" "toggl_app" {
+  type        = "zip"
+  source_dir  = "lambda/toggl/dist"
+  output_path = "toggl.zip"
+}
+
+# Read Parameter Store values using data source
+# This allows reading manually updated values without Terraform managing them
+data "aws_ssm_parameter" "soracom_external_id" {
+  name = aws_ssm_parameter.soracom_external_id.name
+}
+
+data "aws_ssm_parameter" "toggl_api_token" {
+  name = aws_ssm_parameter.toggl_api_token.name
+}
+
+data "aws_ssm_parameter" "toggl_workspace_id" {
+  name = aws_ssm_parameter.toggl_workspace_id.name
+}
+
+resource "aws_lambda_function" "toggl_app" {
+  filename         = data.archive_file.toggl_app.output_path
+  function_name    = "${var.project}-toggl"
+  role             = aws_iam_role.lambda_role.arn
+  handler          = "lambda.handler"
+  runtime          = "nodejs22.x"
+  source_code_hash = data.archive_file.toggl_app.output_base64sha256
+  timeout          = 30
+
+  environment {
+    variables = {
+      TOGGL_API_TOKEN    = data.aws_ssm_parameter.toggl_api_token.value
+      TOGGL_WORKSPACE_ID = data.aws_ssm_parameter.toggl_workspace_id.value
+    }
+  }
+
+  depends_on = [aws_cloudwatch_log_group.toggl_lambda_log_group]
+}
+
+resource "aws_cloudwatch_log_group" "toggl_lambda_log_group" {
+  name              = "/aws/lambda/${var.project}-toggl"
+  retention_in_days = 14
+}
+
+# Lambda Function URL for Soracom Funk
+resource "aws_lambda_function_url" "toggl_app_url" {
+  function_name      = aws_lambda_function.toggl_app.function_name
+  authorization_type = "NONE"
+}
