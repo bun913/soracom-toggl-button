@@ -32,5 +32,6 @@ output "parameter_store_paths" {
     soracom_external_id = aws_ssm_parameter.soracom_external_id.name
     toggl_api_token     = aws_ssm_parameter.toggl_api_token.name
     toggl_workspace_id  = aws_ssm_parameter.toggl_workspace_id.name
+    toggl_project_id    = aws_ssm_parameter.toggl_project_id.name
   }
 }

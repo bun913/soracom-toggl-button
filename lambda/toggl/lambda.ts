@@ -24,6 +24,7 @@ interface TogglTimeEntry {
   tags: string[];
   billable: boolean;
   workspace_id: number;
+  project_id: number;
   duration: number;
   start: string;
   stop: null;
@@ -61,9 +62,10 @@ const getCurrentTimeEntry = async (): Promise<any> => {
 
 const createTogglTimeEntry = async (tags: string[]): Promise<void> => {
   const workspaceId = process.env.TOGGL_WORKSPACE_ID;
+  const projectId = process.env.TOGGL_PROJECT_ID;
 
-  if (!workspaceId) {
-    throw new Error("TOGGL_WORKSPACE_ID must be set");
+  if (!workspaceId || !projectId) {
+    throw new Error("TOGGL_WORKSPACE_ID and TOGGL_PROJECT_ID must be set");
   }
 
   const now = new Date().toISOString();
@@ -73,6 +75,7 @@ const createTogglTimeEntry = async (tags: string[]): Promise<void> => {
     tags,
     billable: false,
     workspace_id: parseInt(workspaceId, 10),
+    project_id: parseInt(projectId, 10),
     duration: -1,
     start: now,
     stop: null,

@@ -29,3 +29,13 @@ resource "aws_ssm_parameter" "toggl_workspace_id" {
     ignore_changes = [value]
   }
 }
+
+resource "aws_ssm_parameter" "toggl_project_id" {
+  name  = "/${var.project}/toggl/project-id"
+  type  = "String"
+  value = "DUMMY"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
