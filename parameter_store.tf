@@ -30,10 +30,20 @@ resource "aws_ssm_parameter" "toggl_workspace_id" {
   }
 }
 
-resource "aws_ssm_parameter" "toggl_project_id" {
-  name  = "/${var.project}/toggl/project-id"
+resource "aws_ssm_parameter" "toggl_project_id_study" {
+  name  = "/${var.project}/toggl/project-id-study"
   type  = "String"
-  value = "DUMMY"
+  value = "Dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "toggl_project_id_work" {
+  name  = "/${var.project}/toggl/project-id-work"
+  type  = "String"
+  value = "Dummy"
 
   lifecycle {
     ignore_changes = [value]

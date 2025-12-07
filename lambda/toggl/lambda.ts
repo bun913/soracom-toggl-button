@@ -60,12 +60,11 @@ const getCurrentTimeEntry = async (): Promise<any> => {
   return await getCurrentResponse.json();
 };
 
-const createTogglTimeEntry = async (tags: string[]): Promise<void> => {
+const createTogglTimeEntry = async (tags: string[], projectId: string): Promise<void> => {
   const workspaceId = process.env.TOGGL_WORKSPACE_ID;
-  const projectId = process.env.TOGGL_PROJECT_ID;
 
-  if (!workspaceId || !projectId) {
-    throw new Error("TOGGL_WORKSPACE_ID and TOGGL_PROJECT_ID must be set");
+  if (!workspaceId) {
+    throw new Error("TOGGL_WORKSPACE_ID must be set");
   }
 
   const now = new Date().toISOString();
@@ -170,7 +169,11 @@ export const handler: Handler<SoracomFunkEvent> = async (event) => {
         }
 
         const tags = ["Study", "English"];
-        await createTogglTimeEntry(tags);
+        const projectId = process.env.TOGGL_PROJECT_ID_STUDY;
+        if (!projectId) {
+          throw new Error("TOGGL_PROJECT_ID_STUDY must be set");
+        }
+        await createTogglTimeEntry(tags, projectId);
         return {
           statusCode: 200,
           body: JSON.stringify({
@@ -196,7 +199,11 @@ export const handler: Handler<SoracomFunkEvent> = async (event) => {
         }
 
         const tags = ["Work"];
-        await createTogglTimeEntry(tags);
+        const projectId = process.env.TOGGL_PROJECT_ID_WORK;
+        if (!projectId) {
+          throw new Error("TOGGL_PROJECT_ID_WORK must be set");
+        }
+        await createTogglTimeEntry(tags, projectId);
         return {
           statusCode: 200,
           body: JSON.stringify({

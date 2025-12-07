@@ -20,8 +20,12 @@ data "aws_ssm_parameter" "toggl_workspace_id" {
   name = aws_ssm_parameter.toggl_workspace_id.name
 }
 
-data "aws_ssm_parameter" "toggl_project_id" {
-  name = aws_ssm_parameter.toggl_project_id.name
+data "aws_ssm_parameter" "toggl_project_id_study" {
+  name = aws_ssm_parameter.toggl_project_id_study.name
+}
+
+data "aws_ssm_parameter" "toggl_project_id_work" {
+  name = aws_ssm_parameter.toggl_project_id_work.name
 }
 
 resource "aws_lambda_function" "toggl_app" {
@@ -35,9 +39,10 @@ resource "aws_lambda_function" "toggl_app" {
 
   environment {
     variables = {
-      TOGGL_API_TOKEN    = data.aws_ssm_parameter.toggl_api_token.value
-      TOGGL_WORKSPACE_ID = data.aws_ssm_parameter.toggl_workspace_id.value
-      TOGGL_PROJECT_ID   = data.aws_ssm_parameter.toggl_project_id.value
+      TOGGL_API_TOKEN        = data.aws_ssm_parameter.toggl_api_token.value
+      TOGGL_WORKSPACE_ID     = data.aws_ssm_parameter.toggl_workspace_id.value
+      TOGGL_PROJECT_ID_STUDY = data.aws_ssm_parameter.toggl_project_id_study.value
+      TOGGL_PROJECT_ID_WORK  = data.aws_ssm_parameter.toggl_project_id_work.value
     }
   }
 
