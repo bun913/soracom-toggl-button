@@ -45,10 +45,6 @@ resource "aws_iam_role_policy_attachment" "lambda_policy" {
 resource "aws_iam_role" "soracom_funk_role" {
   name               = "${var.project}-soracom-funk-role"
   assume_role_policy = data.aws_iam_policy_document.soracom_funk_assume_role.json
-
-  lifecycle {
-    ignore_changes = [assume_role_policy]
-  }
 }
 
 data "aws_iam_policy_document" "soracom_funk_assume_role" {
@@ -62,7 +58,7 @@ data "aws_iam_policy_document" "soracom_funk_assume_role" {
     condition {
       test     = "StringEquals"
       variable = "sts:ExternalId"
-      values   = [data.aws_ssm_parameter.soracom_external_id.value]
+      values   = [random_string.soracom_external_id.result]
     }
   }
 }

@@ -8,10 +8,6 @@ data "archive_file" "toggl_app" {
 
 # Read Parameter Store values using data source
 # This allows reading manually updated values without Terraform managing them
-data "aws_ssm_parameter" "soracom_external_id" {
-  name = aws_ssm_parameter.soracom_external_id.name
-}
-
 data "aws_ssm_parameter" "toggl_api_token" {
   name = aws_ssm_parameter.toggl_api_token.name
 }

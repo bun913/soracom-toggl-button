@@ -1,12 +1,7 @@
-# Soracom Parameters
-resource "aws_ssm_parameter" "soracom_external_id" {
-  name  = "/${var.project}/soracom/external-id"
-  type  = "SecureString"
-  value = "DUMMY_EXTERNAL_ID"
-
-  lifecycle {
-    ignore_changes = [value]
-  }
+# Generate random External ID for Soracom Funk
+resource "random_string" "soracom_external_id" {
+  length  = 32
+  special = false
 }
 
 # Toggl Parameters

@@ -14,9 +14,6 @@ interface SoracomButtonPayload {
   };
 }
 
-interface SoracomFunkEvent {
-  body: string | SoracomButtonPayload;
-}
 
 interface TogglTimeEntry {
   created_with: string;
@@ -142,15 +139,11 @@ const stopCurrentTimeEntry = async (): Promise<void> => {
   console.log("Time entry stopped:", result);
 };
 
-export const handler: Handler<SoracomFunkEvent> = async (event) => {
+export const handler: Handler<SoracomButtonPayload> = async (event) => {
   console.log("Received event:", JSON.stringify(event, null, 2));
 
   try {
-    // Parse the body if it's a JSON string, otherwise use it directly
-    const payload: SoracomButtonPayload =
-      typeof event.body === "string" ? JSON.parse(event.body) : event.body;
-
-    console.log("Parsed payload:", JSON.stringify(payload, null, 2));
+    const payload = event;
 
     switch (payload.clickTypeName) {
       case "SINGLE": {

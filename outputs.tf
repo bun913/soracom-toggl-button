@@ -25,11 +25,16 @@ output "soracom_funk_role_name" {
   value       = aws_iam_role.soracom_funk_role.name
 }
 
+output "soracom_external_id" {
+  description = "External ID for Soracom Funk (use this when configuring Soracom)"
+  value       = random_string.soracom_external_id.result
+  sensitive   = true
+}
+
 # Parameter Store Information
 output "parameter_store_paths" {
   description = "Parameter Store paths (update these values manually after apply)"
   value = {
-    soracom_external_id    = aws_ssm_parameter.soracom_external_id.name
     toggl_api_token        = aws_ssm_parameter.toggl_api_token.name
     toggl_workspace_id     = aws_ssm_parameter.toggl_workspace_id.name
     toggl_project_id_study = aws_ssm_parameter.toggl_project_id_study.name
