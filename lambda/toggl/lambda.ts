@@ -35,6 +35,30 @@ const getAuthHeader = (): string => {
   return `Basic ${Buffer.from(`${apiToken}:api_token`).toString("base64")}`;
 };
 
+const sendSlackNotification = async (message: string): Promise<void> => {
+  const webhookUrl = process.env.SLACK_WEBHOOK_URL;
+  if (!webhookUrl) {
+    console.warn("SLACK_WEBHOOK_URL not set, skipping Slack notification");
+    return;
+  }
+
+  try {
+    const response = await fetch(webhookUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: message }),
+    });
+
+    if (!response.ok) {
+      console.error(`Failed to send Slack notification: ${response.status}`);
+    }
+  } catch (error) {
+    console.error("Error sending Slack notification:", error);
+  }
+};
+
 const getCurrentTimeEntry = async (): Promise<any> => {
   const getCurrentResponse = await fetch(
     "https://api.track.toggl.com/api/v9/me/time_entries/current",
@@ -224,11 +248,34 @@ export const handler: Handler<SoracomButtonPayload> = async (event) => {
     }
   } catch (error) {
     console.error("Error:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+
+    // Determine which timer URL to send based on click type
+    let timerUrl = "";
+    if (event.clickTypeName === "SINGLE") {
+      timerUrl = process.env.TOGGL_TIMER_URL_STUDY || "";
+    } else if (event.clickTypeName === "DOUBLE") {
+      timerUrl = process.env.TOGGL_TIMER_URL_WORK || "";
+    }
+
+    // Get mention user ID
+    const mentionUserId = process.env.SLACK_MENTION_USER_ID;
+    const mention = mentionUserId ? `<@${mentionUserId}> ` : "";
+
+    // Send Slack notification on error
+    const notificationMessage =
+      `${mention}🚨 Toggl IoT Button Error\n` +
+      `Click Type: ${event.clickTypeName}\n` +
+      `Error: ${errorMessage}\n` +
+      (timerUrl ? `\n手動で開始: ${timerUrl}` : "");
+
+    await sendSlackNotification(notificationMessage);
+
     return {
       statusCode: 500,
       body: JSON.stringify({
         error: "Failed to process request",
-        details: error instanceof Error ? error.message : String(error),
+        details: errorMessage,
       }),
     };
   }
